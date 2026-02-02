@@ -36,17 +36,20 @@ emails = [
 while True:
     try:
         sign = int(input("Введите \n 1 — Показать письма \n 2 — Отсортировать по дате \n 0 — Выход \n"))
-        break  # Выход из цикла при успешном вводе
+        match sign:
+            case 1:
+                print(f"Показать письма")
+                print(emails, "\n")
+            case 2:
+                print(f"Отсортировать по дате")
+                sorted_by_emails = sorted(emails, key=lambda x: x['date'], reverse = True)
+                print(f"Отсортерованные по убыванию письма: \n{sorted_by_emails}")
+            case 0:
+                print("Выход")
+                break
     except ValueError:
         print("Ошибка: введите корректное целое число!")
-
-print(f"Вы ввели: {sign}")
-
-
-#print(emails, "\n")
-#sorted_by_emails = sorted(emails, key=lambda x: x['date'], reverse = True)
 
 if __name__ == "__main__":
     print("Письма успешно загружены в память.")
     print("Количество писем:", len(emails))
-    #print(f"Отсортерованные по убыванию письма: \n{sorted_by_emails}")
