@@ -1,5 +1,15 @@
 from datetime import datetime
 
+def print_emails(email_list):
+    if not email_list:  # проверяем, что список не пустой
+        print("Нет писем для отображения.")
+        return
+
+    for i, email in enumerate(email_list):
+        for key, value in email.items():
+            print(f"{key}: {value}")
+        print()  # пустая строка между письмами
+
 emails = [
     {
         "sender": "boss@yandex.ru",
@@ -38,12 +48,13 @@ while True:
         sign = int(input("Введите \n 1 — Показать письма \n 2 — Отсортировать по дате \n 0 — Выход \n"))
         match sign:
             case 1:
-                print(f"Показать письма")
-                print(emails, "\n")
+                print(f"...Показать письма\n")
+                print_emails(emails)
+                
             case 2:
                 print(f"Отсортировать по дате")
                 sorted_by_emails = sorted(emails, key=lambda x: x['date'], reverse = True)
-                print(f"Отсортерованные по убыванию письма: \n{sorted_by_emails}")
+                print_emails(sorted_by_emails)
             case 0:
                 print("Выход")
                 break
