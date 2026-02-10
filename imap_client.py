@@ -1,30 +1,23 @@
 import imaplib
 import ssl
+from config import IMAP_HOST, IMAP_PORT, get_credentials
 
 class ImapClient:
-    def __init__(self, host='imap.yandex.ru', port=993):
-        # Инициализация параметров подключения
-        self.host = host
-        self.port = port
+    def __init__(self):
+        # Используем константы из config.py
+        self.host = IMAP_HOST
+        self.port = IMAP_PORT
         self.mail = None
-
-    def connect(self, username, password):
+    def connect(self):
         try:
-            # Создаем SSL контекст с проверкой сертификатов
+            login, password = get_credentials()  # Получаем учетные данные
+            # Остальной код остается без изменений
             context = ssl.create_default_context()
-            
-            # Подключаемся к серверу
             self.mail = imaplib.IMAP4_SSL(host=self.host, port=self.port, ssl_context=context)
-            
-            # Авторизируемся
-            self.mail.login(username, password)
-            
-            # Выбираем почтовый ящик
+            self.mail.login(login, password)  # Используем полученные данные
             self.mail.select('inbox')
-            
             print("почта подключена!")
             return True
-            
         except Exception as e:
             print(f"что-то пошло не так... Ошибка: {str(e)}")
             return False
@@ -36,6 +29,5 @@ class ImapClient:
 # Пример использования (можно закомментировать после тестирования)
 if __name__ == "__main__":
     client = ImapClient()
-    # Замените на ваши учетные данные
-    client.connect('larom97@yandex.ru', 'xmzmttjmymfaigwh')
+    client.connect()
     client.disconnect()

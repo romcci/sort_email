@@ -1,66 +1,79 @@
-from datetime import datetime
+from imap_client import ImapClient
+from parser import fetch_and_parse_emails
+from sorter import EmailSorter
 
 def print_emails(email_list):
-    if not email_list:  # проверяем, что список не пустой
+    """
+    Функция для вывода писем в консоль
+    """
+    if not email_list:
         print("Нет писем для отображения.")
         return
 
-    for i, email in enumerate(email_list):
-        for key, value in email.items():
-            print(f"{key}: {value}")
-        print()  # пустая строка между письмами
+    for i, email in enumerate(email_list, 1):
+        print(f"Письмо №{i}")
+        print(f"  От: {email['sender']}")
+        print(f"  Тема: {email['subject']}")
+        print(f"  Дата: {email['date']}")
+        print(f"  Тело (первые 300 символов):")
+        print(f"    {email['body'][:300]}...")
+        print("-" * 50)
+        print()
 
-emails = [
-    {
-        "sender": "boss@yandex.ru",
-        "subject": "Отчёт за месяц",
-        "date": datetime(2025, 1, 15, 9, 30),
-        "body": "Пришли отчёт до конца дня."
-    },
-    {
-        "sender": "shop@ozon.ru",
-        "subject": "Ваш чек",
-        "date": datetime(2025, 1, 10, 14, 5),
-        "body": "Спасибо за покупку!"
-    },
-    {
-        "sender": "friend@gmail.com",
-        "subject": "Встреча",
-        "date": datetime(2025, 1, 18, 20, 15),
-        "body": "Давай увидимся в субботу."
-    },
-    {
-        "sender": "news@vc.ru",
-        "subject": "Новости IT",
-        "date": datetime(2025, 1, 5, 8, 0),
-        "body": "Подборка новостей за неделю."
-    },
-    {
-        "sender": "bank@tinkoff.ru",
-        "subject": "Пополнение счёта",
-        "date": datetime(2025, 1, 12, 11, 45),
-        "body": "Ваш счёт пополнен на 5000₽."
-    }
-]
+def main():
 
-while True:
+
+
+    login = input("Введите логин: ")
+    password = input("Введите пароль: ")
     try:
-        sign = int(input("Введите \n 1 — Показать письма \n 2 — Отсортировать по дате \n 0 — Выход \n"))
-        match sign:
-            case 1:
-                print(f"...Показать письма\n")
-                print_emails(emails)
-                
-            case 2:
-                print(f"Отсортировать по дате")
-                sorted_by_emails = sorted(emails, key=lambda x: x['date'], reverse = True)
-                print_emails(sorted_by_emails)
-            case 0:
-                print("Выход")
-                break
+        count = int(input("Введите количество писем для парсинга: "))
     except ValueError:
-        print("Ошибка: введите корректное целое число!")
+        print("Ошибка: количество должно быть числом!")
+        return
+
+    # Сохраняем введенные данные в конфиг
+    from config import set_credentials
+    set_credentials(login, password)
+    # Инициализация клиента и получение писем
+    client = ImapClient()
+    if not client.connect():
+        print("Не удалось подключиться к почте.")
+        return
+    
+    emails = fetch_and_parse_emails(client, count=count)
+    sorter = EmailSorter(emails)
+    
+    while True:
+        try:
+            sign = int(input("""
+Выберите действие:
+1 — Показать письма
+2 — Отсортировать по дате
+0 — Выход
+Ваш выбор: """))
+            
+            match sign:
+                case 1:
+                    print("\n...Показать письма\n")
+                    print_emails(emails)
+                    print(f"Количество писем: {len(emails)}")
+                    
+                case 2:
+                    print("\nСортировка по дате...\n")
+                    sorted_emails = sorter.sort_by_date()
+                    print_emails(sorted_emails)
+                    
+                case 0:
+                    print("\nВыход из программы")
+                    client.disconnect()
+                    break
+                    
+                case _:
+                    print("Неверный выбор. Попробуйте снова.")
+                    
+        except ValueError:
+            print("Ошибка: введите корректное целое число!")
 
 if __name__ == "__main__":
-    print("Письма успешно загружены в память.")
-    print("Количество писем:", len(emails))
+    main()
