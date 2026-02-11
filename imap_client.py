@@ -1,16 +1,18 @@
 import imaplib
 import ssl
-from config import IMAP_HOST, IMAP_PORT, get_credentials
+from config import IMAP_PORT, get_credentials
 
 class ImapClient:
     def __init__(self):
         # Используем константы из config.py
-        self.host = IMAP_HOST
+        self.host = None
         self.port = IMAP_PORT
         self.mail = None
     def connect(self):
         try:
-            login, password = get_credentials()  # Получаем учетные данные
+            self.host, login, password = get_credentials()  # Получаем учетные данные
+            if not self.host:
+                raise ValueError("Хост не задан")
             # Остальной код остается без изменений
             context = ssl.create_default_context()
             self.mail = imaplib.IMAP4_SSL(host=self.host, port=self.port, ssl_context=context)

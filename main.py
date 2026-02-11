@@ -23,9 +23,19 @@ def print_emails(email_list):
 def main():
 
 
-
+    
+    while True:
+        platform = input("Какая почта вас интересует: ")
+        if (platform == "yandex") or (platform == "mail"):
+            platform = "imap." + platform + ".ru"
+            print(platform)
+            break
+        else: 
+            print("Неверный ввод названия платформы")
+            
     login = input("Введите логин: ")
     password = input("Введите пароль: ")
+    
     try:
         count = int(input("Введите количество писем для парсинга: "))
     except ValueError:
@@ -34,7 +44,7 @@ def main():
 
     # Сохраняем введенные данные в конфиг
     from config import set_credentials
-    set_credentials(login, password)
+    set_credentials(platform, login, password)
     # Инициализация клиента и получение писем
     client = ImapClient()
     if not client.connect():
